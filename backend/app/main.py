@@ -1,7 +1,16 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from app.routes import upload, process, chat, summary, quiz, visuals, render, export, storyboard
 
-app = FastAPI(title="Doc Intelligence System - PPT Advanced Support")
+app = FastAPI(title="Doc Intelligence System - Frontend Integrated")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 app.include_router(upload.router, tags=["Upload"])
 app.include_router(process.router, tags=["Processing"])
