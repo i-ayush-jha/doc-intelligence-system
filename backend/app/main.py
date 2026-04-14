@@ -1,7 +1,7 @@
 from fastapi import FastAPI
-from app.routes import upload, process, chat, summary, quiz, visuals, render, export
+from app.routes import upload, process, chat, summary, quiz, visuals, render, export, storyboard
 
-app = FastAPI(title="Doc Intelligence System - Phase 4")
+app = FastAPI(title="Doc Intelligence System - PPT Advanced Support")
 
 app.include_router(upload.router, tags=["Upload"])
 app.include_router(process.router, tags=["Processing"])
@@ -11,6 +11,7 @@ app.include_router(quiz.router, tags=["Quiz"])
 app.include_router(visuals.router, tags=["Visual Insights"])
 app.include_router(render.router, tags=["Render"])
 app.include_router(export.router, tags=["Export"])
+app.include_router(storyboard.router, tags=["Storyboard"])
 
 
 @app.get("/")

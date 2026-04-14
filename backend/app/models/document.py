@@ -50,3 +50,9 @@ class ExportVisualRequest(BaseModel):
     top_k: int = 6
     visual_type: str = "auto"
     document_name: Optional[str] = None
+
+
+class StoryboardRequest(BaseModel):
+    topic: str
+    top_k: int = 6
+    document_name: Optional[str] = None

@@ -19,6 +19,8 @@ class VectorStore:
                 "document_name": chunk["document_name"],
                 "document_type": chunk["document_type"],
                 "page_number": chunk["page_number"],
+                "source_label": chunk.get("source_label", f"Page {chunk['page_number']}"),
+                "content_type": chunk.get("content_type", chunk["document_type"]),
                 "chunk_index": chunk["chunk_index"],
             }
             for chunk in chunks

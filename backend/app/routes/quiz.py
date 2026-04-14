@@ -44,6 +44,7 @@ async def create_quiz(request: QuizRequest):
         for chunk in retrieved_chunks:
             sources.append({
                 "document_name": chunk["metadata"].get("document_name"),
+                "source_label": chunk["metadata"].get("source_label"),
                 "page_number": chunk["metadata"].get("page_number"),
                 "chunk_id": chunk["chunk_id"]
             })
