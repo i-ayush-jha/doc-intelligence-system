@@ -2,6 +2,7 @@ from app.services.parser.pdf_parser import parse_pdf
 from app.services.parser.docx_parser import parse_docx
 from app.services.parser.json_parser import parse_json
 from app.services.parser.excel_parser import parse_excel
+from app.services.parser.pptx_parser import parse_pptx
 
 
 def parse_file(file_path: str):
@@ -15,5 +16,7 @@ def parse_file(file_path: str):
         return parse_json(file_path)
     if ext in ["xlsx", "xls"]:
         return parse_excel(file_path)
+    if ext in ["pptx", "ppt"]:
+        return parse_pptx(file_path)
 
     raise ValueError("Unsupported file type")

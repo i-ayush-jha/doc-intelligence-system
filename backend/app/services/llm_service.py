@@ -101,6 +101,15 @@ Number of questions:
 Context:
 {context_text}
 
+Instructions:
+- The uploaded content may come from slides, reports, spreadsheets, or documents.
+- If the content is from presentation slides, generate questions from slide concepts, definitions, bullet points, key takeaways, and processes.
+- Use only the provided context.
+- Do not invent facts.
+- Each question must have 4 options.
+- The correct answer must exactly match one option.
+- Explanations should be short and clear.
+
 Return the result in valid JSON format exactly like this:
 {{
   "topic": "string",
@@ -114,17 +123,9 @@ Return the result in valid JSON format exactly like this:
     }}
   ]
 }}
-
-Rules:
-- Use only the provided context.
-- Do not invent facts.
-- Each question must have 4 options.
-- The correct answer must exactly match one option.
-- Explanations should be short and clear.
 """.strip()
 
     return generate_with_groq(system_prompt, user_prompt, temperature=0.2, max_tokens=1200)
-
 
 def generate_visual_insights(topic: str, context_chunks, visual_type: str = "auto"):
     context_text = build_context(context_chunks)
