@@ -9,7 +9,11 @@ router = APIRouter()
 @router.post("/chat")
 async def chat_with_documents(request: ChatRequest):
     try:
-        retrieved_chunks = vector_store.search(request.question, top_k=request.top_k)
+        retrieved_chunks = vector_store.search(
+            query=request.question,
+            top_k=request.top_k,
+            document_name=request.document_name
+        )
 
         if not retrieved_chunks:
             return {

@@ -9,7 +9,11 @@ router = APIRouter()
 @router.post("/summary")
 async def summarize_documents(request: SummaryRequest):
     try:
-        retrieved_chunks = vector_store.search(request.topic, top_k=request.top_k)
+        retrieved_chunks = vector_store.search(
+            query=request.topic,
+            top_k=request.top_k,
+            document_name=request.document_name
+        )
 
         if not retrieved_chunks:
             return {

@@ -10,7 +10,11 @@ router = APIRouter()
 @router.post("/quiz")
 async def create_quiz(request: QuizRequest):
     try:
-        retrieved_chunks = vector_store.search(request.topic, top_k=request.top_k)
+        retrieved_chunks = vector_store.search(
+            query=request.topic,
+            top_k=request.top_k,
+            document_name=request.document_name
+        )
 
         if not retrieved_chunks:
             return {

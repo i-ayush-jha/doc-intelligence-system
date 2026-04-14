@@ -54,13 +54,18 @@ class VectorStore:
 
         return len(filtered_ids)
 
-    def search(self, query: str, top_k: int = 4):
+    def search(self, query: str, top_k: int = 4, document_name: str = None):
         query_embedding = embedding_service.embed_query(query)
 
-        results = self.collection.query(
-            query_embeddings=[query_embedding],
-            n_results=top_k
-        )
+        query_args = {
+            "query_embeddings": [query_embedding],
+            "n_results": top_k
+        }
+
+        if document_name:
+            query_args["where"] = {"document_name": document_name}
+
+        results = self.collection.query(**query_args)
 
         retrieved = []
 
