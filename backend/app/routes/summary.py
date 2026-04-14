@@ -1,0 +1,39 @@
+from fastapi import APIRouter, HTTPException
+from app.models.document import SummaryRequest
+from app.services.vector_store import vector_store
+from app.services.llm_service import generate_summary
+
+router = APIRouter()
+
+
+@router.post("/summary")
+async def summarize_documents(request: SummaryRequest):
+    try:
+        retrieved_chunks = vector_store.search(request.topic, top_k=request.top_k)
+
+        if not retrieved_chunks:
+            return {
+                "topic": request.topic,
+                "summary": "No relevant content found in the uploaded documents.",
+                "sources": []
+            }
+
+        summary = generate_summary(request.topic, retrieved_chunks, style=request.style)
+
+        sources = []
+        for chunk in retrieved_chunks:
+            sources.append({
+                "document_name": chunk["metadata"].get("document_name"),
+                "page_number": chunk["metadata"].get("page_number"),
+                "chunk_id": chunk["chunk_id"]
+            })
+
+        return {
+            "topic": request.topic,
+            "style": request.style,
+            "summary": summary,
+            "sources": sources
+        }
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
