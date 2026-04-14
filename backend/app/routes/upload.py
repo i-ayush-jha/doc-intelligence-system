@@ -1,11 +1,10 @@
-from fastapi import APIRouter, UploadFile, File
 import os
 import shutil
+from fastapi import APIRouter, UploadFile, File
+from app.config import UPLOAD_DIR
 
 router = APIRouter()
 
-UPLOAD_DIR = "uploads"
-os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 @router.post("/upload")
 async def upload_file(file: UploadFile = File(...)):
@@ -14,4 +13,7 @@ async def upload_file(file: UploadFile = File(...)):
     with open(file_path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
 
-    return {"filename": file.filename, "status": "uploaded"}
+    return {
+        "filename": file.filename,
+        "status": "uploaded"
+    }
