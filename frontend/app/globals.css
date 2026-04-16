@@ -6,23 +6,19 @@ html,
 body {
   margin: 0;
   padding: 0;
-  font-family: Arial, Helvetica, sans-serif;
-  background: #f4f7fb;
-  color: #111827;
-}
-
-body {
-  min-height: 100vh;
+  font-family: Inter, Arial, Helvetica, sans-serif;
+  background: linear-gradient(180deg, #eef4ff 0%, #f8fbff 100%);
+  color: #0f172a;
 }
 
 .container {
-  max-width: 1100px;
+  max-width: 1180px;
   margin: 0 auto;
   padding: 32px 20px 60px;
 }
 
 .title {
-  font-size: 36px;
+  font-size: 38px;
   margin-bottom: 10px;
   color: #0f172a;
 }
@@ -30,21 +26,47 @@ body {
 .subtitle {
   color: #475569;
   margin-bottom: 28px;
-  line-height: 1.6;
+  line-height: 1.7;
+  max-width: 820px;
 }
 
 .card {
   background: #ffffff;
-  border-radius: 16px;
+  border-radius: 20px;
   padding: 22px;
   margin-bottom: 22px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+  border: 1px solid #e2e8f0;
 }
 
 .card h2 {
   margin-top: 0;
   margin-bottom: 16px;
-  color: #0f172a;
+}
+
+.subCard {
+  background: #f8fbff;
+  border: 1px solid #dbeafe;
+  border-radius: 16px;
+  padding: 16px;
+  margin-top: 12px;
+}
+
+.gridTwo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 900px) {
+  .gridTwo {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stack {
+  display: grid;
+  gap: 12px;
 }
 
 input,
@@ -54,7 +76,7 @@ select {
   margin-bottom: 12px;
   padding: 12px 14px;
   border: 1px solid #cbd5e1;
-  border-radius: 10px;
+  border-radius: 12px;
   font-size: 14px;
   background: #fff;
 }
@@ -69,11 +91,9 @@ button {
   color: white;
   border: none;
   padding: 11px 16px;
-  border-radius: 10px;
+  border-radius: 12px;
   cursor: pointer;
   font-size: 14px;
-  margin-right: 10px;
-  margin-top: 4px;
 }
 
 button:hover {
@@ -90,8 +110,8 @@ button:hover {
   margin-top: 16px;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
-  padding: 14px;
-  border-radius: 12px;
+  padding: 16px;
+  border-radius: 16px;
   overflow-x: auto;
   white-space: pre-wrap;
   word-break: break-word;
@@ -113,4 +133,74 @@ button:hover {
   padding: 14px;
   border-radius: 12px;
   margin-bottom: 16px;
+}
+
+.chipWrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.chip {
+  background: #e0f2fe;
+  color: #075985;
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 12px;
+  border: 1px solid #bae6fd;
+}
+
+.termRow {
+  padding: 10px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.termRow:last-child {
+  border-bottom: none;
+}
+
+.timelineItem {
+  padding: 12px;
+  border-left: 4px solid #2563eb;
+  background: #eff6ff;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+
+.videoStage {
+  background: radial-gradient(circle at top left, #1e293b, #0f172a);
+  color: white;
+  border-radius: 20px;
+  padding: 28px;
+  margin-top: 16px;
+  min-height: 300px;
+}
+
+.videoStage h2 {
+  margin-top: 8px;
+  font-size: 28px;
+}
+
+.videoNarration {
+  margin-top: 18px;
+  font-size: 16px;
+  line-height: 1.8;
+  color: #dbeafe;
+}
+
+.videoBadge {
+  display: inline-block;
+  background: rgba(255,255,255,0.12);
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.activeScene {
+  border: 2px solid #2563eb;
+}
+
+.muted {
+  color: #64748b;
 }

@@ -17,13 +17,11 @@ def build_context(context_chunks):
     for chunk in context_chunks:
         source_label = chunk["metadata"].get("source_label", f"Page {chunk['metadata'].get('page_number')}")
         document_name = chunk["metadata"].get("document_name")
-        parts.append(
-            f"[Source: {document_name} | {source_label}]\n{chunk['text']}"
-        )
+        parts.append(f"[Source: {document_name} | {source_label}]\n{chunk['text']}")
     return "\n\n".join(parts)
 
 
-def generate_with_groq(system_prompt: str, user_prompt: str, temperature: float = 0.2, max_tokens: int = 900):
+def generate_with_groq(system_prompt: str, user_prompt: str, temperature: float = 0.2, max_tokens: int = 1200):
     client = get_client()
 
     response = client.chat.completions.create(
@@ -54,10 +52,16 @@ Context:
 Question:
 {question}
 
-Answer clearly and professionally. If the source is a PowerPoint, refer to slides naturally.
+Return valid JSON exactly like:
+{{
+  "answer_title": "string",
+  "direct_answer": "string",
+  "supporting_points": ["point 1", "point 2"],
+  "important_terms": ["term 1", "term 2"]
+}}
 """.strip()
 
-    return generate_with_groq(system_prompt, user_prompt, temperature=0.2, max_tokens=700)
+    return generate_with_groq(system_prompt, user_prompt, temperature=0.2, max_tokens=900)
 
 
 def generate_summary(topic: str, context_chunks, style: str = "detailed"):
@@ -66,7 +70,7 @@ def generate_summary(topic: str, context_chunks, style: str = "detailed"):
     system_prompt = "You create grounded summaries only from provided document context."
 
     user_prompt = f"""
-Create a {style} summary on the topic below using only the provided context.
+Create a {style} summary using only the provided context.
 
 Topic:
 {topic}
@@ -74,15 +78,34 @@ Topic:
 Context:
 {context_text}
 
-Instructions:
+Return valid JSON exactly like:
+{{
+  "title": "string",
+  "overview": "string",
+  "key_points": ["point 1", "point 2", "point 3"],
+  "important_terms": [
+    {{
+      "term": "string",
+      "meaning": "string"
+    }}
+  ],
+  "action_items": ["action 1", "action 2"],
+  "source_highlights": [
+    {{
+      "source": "string",
+      "highlight": "string"
+    }}
+  ]
+}}
+
+Rules:
+- Use only the provided context.
 - Do not invent facts.
-- Keep the summary grounded in the context.
-- If the content comes from presentation slides, summarize the slide flow and important takeaways.
-- Include references like Slide 2 or Slide 5 naturally when useful.
-- Use clear headings if helpful.
+- If the content is from PPT, preserve slide flow naturally.
+- Keep it clean and presentation-friendly.
 """.strip()
 
-    return generate_with_groq(system_prompt, user_prompt, temperature=0.2, max_tokens=900)
+    return generate_with_groq(system_prompt, user_prompt, temperature=0.2, max_tokens=1200)
 
 
 def generate_quiz(topic: str, context_chunks, num_questions: int = 5, difficulty: str = "medium"):
@@ -105,16 +128,7 @@ Number of questions:
 Context:
 {context_text}
 
-Instructions:
-- The uploaded content may come from slides, reports, spreadsheets, or documents.
-- If the content is from presentation slides, generate questions from slide concepts, definitions, bullet points, notes, and key takeaways.
-- Use only the provided context.
-- Do not invent facts.
-- Each question must have 4 options.
-- The correct answer must exactly match one option.
-- Explanations should be short and clear.
-
-Return the result in valid JSON format exactly like this:
+Return valid JSON exactly like:
 {{
   "topic": "string",
   "difficulty": "string",
@@ -128,9 +142,17 @@ Return the result in valid JSON format exactly like this:
     }}
   ]
 }}
+
+Rules:
+- Use only the provided context.
+- Do not invent facts.
+- Each question must have 4 options.
+- The correct answer must exactly match one option.
+- Explanation must be short.
+- Include source like Slide 3 or Page 2.
 """.strip()
 
-    return generate_with_groq(system_prompt, user_prompt, temperature=0.2, max_tokens=1200)
+    return generate_with_groq(system_prompt, user_prompt, temperature=0.2, max_tokens=1400)
 
 
 def generate_visual_insights(topic: str, context_chunks, visual_type: str = "auto"):
@@ -150,7 +172,7 @@ Preferred visual type:
 Context:
 {context_text}
 
-Return the result in valid JSON format exactly like this:
+Return valid JSON exactly like:
 {{
   "topic": "string",
   "recommended_visual": "flowchart|timeline|mindmap|comparison_table|bar_chart|line_chart|knowledge_graph",
@@ -174,6 +196,11 @@ Return the result in valid JSON format exactly like this:
     "values": [10, 20]
   }}
 }}
+
+Rules:
+- Use only the provided context.
+- Do not invent numbers.
+- Keep it frontend-render friendly.
 """.strip()
 
     return generate_with_groq(system_prompt, user_prompt, temperature=0.2, max_tokens=1400)
@@ -182,10 +209,10 @@ Return the result in valid JSON format exactly like this:
 def generate_storyboard(topic: str, context_chunks):
     context_text = build_context(context_chunks)
 
-    system_prompt = "You create video storyboard scenes only from provided presentation or document context."
+    system_prompt = "You create storyboard scenes only from provided document context."
 
     user_prompt = f"""
-Create a short video storyboard using only the provided context.
+Create a short storyboard using only the provided context.
 
 Topic:
 {topic}
@@ -193,7 +220,7 @@ Topic:
 Context:
 {context_text}
 
-Return the result in valid JSON format exactly like this:
+Return valid JSON exactly like:
 {{
   "topic": "string",
   "title": "string",
@@ -209,12 +236,58 @@ Return the result in valid JSON format exactly like this:
     }}
   ]
 }}
-
-Rules:
-- Use only the provided context.
-- If the content is from slides, preserve the teaching flow.
-- Keep narration concise and presentation-friendly.
-- Mention source slide labels when possible.
 """.strip()
 
     return generate_with_groq(system_prompt, user_prompt, temperature=0.2, max_tokens=1400)
+
+
+def generate_video_package(topic: str, context_chunks, style: str = "explainer", target_duration_sec: int = 90):
+    context_text = build_context(context_chunks)
+
+    system_prompt = "You convert documents or presentations into a clean video package using only provided context."
+
+    user_prompt = f"""
+Create a video package from the uploaded content.
+
+Topic:
+{topic}
+
+Style:
+{style}
+
+Target Duration (seconds):
+{target_duration_sec}
+
+Context:
+{context_text}
+
+Return valid JSON exactly like:
+{{
+  "title": "string",
+  "video_style": "string",
+  "estimated_duration_sec": 90,
+  "hook": "string",
+  "scenes": [
+    {{
+      "scene_number": 1,
+      "scene_title": "string",
+      "duration_sec": 15,
+      "headline": "string",
+      "bullets": ["point 1", "point 2"],
+      "narration": "string",
+      "visual_direction": "string",
+      "source": "string"
+    }}
+  ],
+  "closing": "string"
+}}
+
+Rules:
+- Use only the provided context.
+- Preserve logical teaching flow for PPT and DOC.
+- Keep narration simple, accurate, and attractive.
+- Each scene should feel like a real explainer segment.
+- Include source labels like Slide 2 or Page 4.
+""".strip()
+
+    return generate_with_groq(system_prompt, user_prompt, temperature=0.2, max_tokens=1600)

@@ -1,8 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routes import upload, process, chat, summary, quiz, visuals, render, export, storyboard
+from app.routes import upload, process, chat, summary, quiz, visuals, render, export, storyboard, video
 
-app = FastAPI(title="Doc Intelligence System - Frontend Integrated")
+app = FastAPI(title="Doc Intelligence System - Rich UX + Video Package")
 
 app.add_middleware(
     CORSMiddleware,
@@ -21,6 +21,7 @@ app.include_router(visuals.router, tags=["Visual Insights"])
 app.include_router(render.router, tags=["Render"])
 app.include_router(export.router, tags=["Export"])
 app.include_router(storyboard.router, tags=["Storyboard"])
+app.include_router(video.router, tags=["Video"])
 
 
 @app.get("/")
