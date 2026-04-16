@@ -33,7 +33,6 @@ function FadeCard({ title, children }) {
 
 function SourceChips({ sources = [] }) {
   if (!sources?.length) return null;
-
   return (
     <div className="chipWrap">
       {sources.map((src, index) => (
@@ -47,7 +46,6 @@ function SourceChips({ sources = [] }) {
 
 function SummaryView({ data }) {
   if (!data) return null;
-
   const parsed = typeof data.summary === "string" ? null : data.summary;
 
   if (!parsed) {
@@ -60,32 +58,18 @@ function SummaryView({ data }) {
   }
 
   return (
-    <motion.div
-      className="resultBox"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.35 }}
-    >
+    <motion.div className="resultBox" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <h3>{parsed.title}</h3>
       <p>{parsed.overview}</p>
 
       <div className="gridTwo">
         <div className="subCard">
           <h4>Key Points</h4>
-          <ul>
-            {(parsed.key_points || []).map((point, i) => (
-              <li key={i}>{point}</li>
-            ))}
-          </ul>
+          <ul>{(parsed.key_points || []).map((point, i) => <li key={i}>{point}</li>)}</ul>
         </div>
-
         <div className="subCard">
           <h4>Action Items</h4>
-          <ul>
-            {(parsed.action_items || []).map((item, i) => (
-              <li key={i}>{item}</li>
-            ))}
-          </ul>
+          <ul>{(parsed.action_items || []).map((item, i) => <li key={i}>{item}</li>)}</ul>
         </div>
       </div>
 
@@ -108,34 +92,21 @@ function ChatView({ data }) {
   if (!data) return null;
 
   return (
-    <motion.div
-      className="resultBox"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.35 }}
-    >
+    <motion.div className="resultBox" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <h3>{data.answer_title || "Answer"}</h3>
       <p>{data.direct_answer || data.answer}</p>
 
       {data.supporting_points?.length ? (
         <div className="subCard">
           <h4>Supporting Points</h4>
-          <ul>
-            {data.supporting_points.map((p, i) => (
-              <li key={i}>{p}</li>
-            ))}
-          </ul>
+          <ul>{data.supporting_points.map((p, i) => <li key={i}>{p}</li>)}</ul>
         </div>
       ) : null}
 
       {data.important_terms?.length ? (
         <div className="subCard">
           <h4>Important Terms</h4>
-          <ul>
-            {data.important_terms.map((term, i) => (
-              <li key={i}>{term}</li>
-            ))}
-          </ul>
+          <ul>{data.important_terms.map((term, i) => <li key={i}>{term}</li>)}</ul>
         </div>
       ) : null}
 
@@ -146,17 +117,11 @@ function ChatView({ data }) {
 
 function QuizView({ data }) {
   if (!data?.quiz) return null;
-
   const quiz = data.quiz;
   const questions = quiz.questions || [];
 
   return (
-    <motion.div
-      className="resultBox"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.35 }}
-    >
+    <motion.div className="resultBox" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <h3>{quiz.topic || "Quiz"}</h3>
       <p className="muted">Difficulty: {quiz.difficulty || "N/A"}</p>
 
@@ -170,11 +135,7 @@ function QuizView({ data }) {
             transition={{ duration: 0.28, delay: index * 0.04 }}
           >
             <h4>Q{index + 1}. {q.question}</h4>
-            <ul>
-              {(q.options || []).map((opt, i) => (
-                <li key={i}>{opt}</li>
-              ))}
-            </ul>
+            <ul>{(q.options || []).map((opt, i) => <li key={i}>{opt}</li>)}</ul>
             <p><strong>Correct:</strong> {q.correct_answer}</p>
             <p><strong>Explanation:</strong> {q.explanation}</p>
             <p className="muted"><strong>Source:</strong> {q.source}</p>
@@ -234,18 +195,12 @@ function ChartRenderer({ visual }) {
 
 function VisualView({ data }) {
   if (!data?.rendered_visual && !data?.visuals) return null;
-
   const visual = data.rendered_visual || data.visuals || {};
   const timeline = visual.timeline || [];
   const mermaid = visual.mermaid || "";
 
   return (
-    <motion.div
-      className="resultBox"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.35 }}
-    >
+    <motion.div className="resultBox" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <h3>{visual.title || "Visual Insight"}</h3>
       <p>{visual.summary}</p>
 
@@ -280,15 +235,11 @@ function VisualView({ data }) {
           <div className="tableWrap">
             <table>
               <thead>
-                <tr>
-                  {visual.table.headers.map((h, i) => <th key={i}>{h}</th>)}
-                </tr>
+                <tr>{visual.table.headers.map((h, i) => <th key={i}>{h}</th>)}</tr>
               </thead>
               <tbody>
                 {(visual.table.rows || []).map((row, i) => (
-                  <tr key={i}>
-                    {row.map((cell, j) => <td key={j}>{cell}</td>)}
-                  </tr>
+                  <tr key={i}>{row.map((cell, j) => <td key={j}>{cell}</td>)}</tr>
                 ))}
               </tbody>
             </table>
@@ -306,12 +257,7 @@ function StoryboardView({ data }) {
   if (!storyboard?.scenes) return null;
 
   return (
-    <motion.div
-      className="resultBox"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.35 }}
-    >
+    <motion.div className="resultBox" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <h3>{storyboard.title}</h3>
       <div className="stack">
         {storyboard.scenes.map((scene, i) => (
@@ -380,12 +326,7 @@ function VideoPlayer({ videoPackage }) {
   if (!videoPackage?.scenes?.length) return null;
 
   return (
-    <motion.div
-      className="resultBox"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.35 }}
-    >
+    <motion.div className="resultBox" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <h3>{videoPackage.title}</h3>
       <p><strong>Hook:</strong> {videoPackage.hook}</p>
 
@@ -400,9 +341,7 @@ function VideoPlayer({ videoPackage }) {
           Scene {currentScene.scene_number} / {scenes.length}
         </div>
         <h2>{currentScene.headline}</h2>
-        <ul>
-          {(currentScene.bullets || []).map((b, i) => <li key={i}>{b}</li>)}
-        </ul>
+        <ul>{(currentScene.bullets || []).map((b, i) => <li key={i}>{b}</li>)}</ul>
         <p className="videoNarration">{currentScene.narration}</p>
         <p className="muted">Source: {currentScene.source}</p>
       </motion.div>
@@ -539,6 +478,42 @@ export default function HomePage() {
     }
   };
 
+  const renderMp4 = async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/render-video", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          topic: videoTopic,
+          top_k: 8,
+          document_name: docName || null,
+          style: videoStyle,
+          target_duration_sec: 90,
+        }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || "MP4 render failed.");
+      }
+
+      const blob = await response.blob();
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "document_video.mp4";
+      link.click();
+      URL.revokeObjectURL(link.href);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <main className="container">
       <h1 className="title">Doc Intelligence System</h1>
@@ -637,9 +612,16 @@ export default function HomePage() {
           <option value="lecture">Lecture</option>
           <option value="revision">Revision</option>
         </select>
-        <button onClick={() => postJson("/video-package", { topic: videoTopic, top_k: 8, document_name: docName || null, style: videoStyle, target_duration_sec: 90 }, setVideoResult)}>
-          Generate Video Package
-        </button>
+
+        <div className="buttonRow">
+          <button onClick={() => postJson("/video-package", { topic: videoTopic, top_k: 8, document_name: docName || null, style: videoStyle, target_duration_sec: 90 }, setVideoResult)}>
+            Generate Video Package
+          </button>
+          <button onClick={renderMp4}>
+            Render Real MP4
+          </button>
+        </div>
+
         <VideoPlayer videoPackage={videoResult?.video_package} />
         <SourceChips sources={videoResult?.sources || []} />
       </FadeCard>
