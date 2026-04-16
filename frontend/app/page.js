@@ -117,33 +117,137 @@ function ChatView({ data }) {
   );
 }
 
-function QuizView({ data }) {
-  if (!data?.quiz) return null;
-  const quiz = data.quiz;
-  const questions = quiz.questions || [];
+function InteractiveQuizView({ data }) {
+  const quiz = data?.quiz;
+  const questions = quiz?.questions || [];
+
+  const [selectedAnswers, setSelectedAnswers] = useState({});
+  const [submitted, setSubmitted] = useState(false);
+  const [score, setScore] = useState(0);
+
+  useEffect(() => {
+    setSelectedAnswers({});
+    setSubmitted(false);
+    setScore(0);
+  }, [quiz]);
+
+  if (!quiz) return null;
+
+  const handleOptionSelect = (questionIndex, option) => {
+    if (submitted) return;
+
+    setSelectedAnswers((prev) => ({
+      ...prev,
+      [questionIndex]: option,
+    }));
+  };
+
+  const handleSubmitQuiz = () => {
+    let currentScore = 0;
+
+    questions.forEach((q, index) => {
+      if (selectedAnswers[index] === q.correct_answer) {
+        currentScore += 1;
+      }
+    });
+
+    setScore(currentScore);
+    setSubmitted(true);
+  };
+
+  const handleRetryQuiz = () => {
+    setSelectedAnswers({});
+    setSubmitted(false);
+    setScore(0);
+  };
+
+  const answeredCount = Object.keys(selectedAnswers).length;
+  const totalQuestions = questions.length;
+  const percentage = totalQuestions > 0 ? Math.round((score / totalQuestions) * 100) : 0;
 
   return (
     <motion.div className="resultBox" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-      <h3>{quiz.topic || "Quiz"}</h3>
+      <h3>{quiz.topic || "Interactive Quiz"}</h3>
       <p className="muted">Difficulty: {quiz.difficulty || "N/A"}</p>
 
+      {submitted ? (
+        <div className="quizScoreBox">
+          <h4>Your Score</h4>
+          <p className="quizScoreText">
+            {score} / {totalQuestions} ({percentage}%)
+          </p>
+          <button onClick={handleRetryQuiz}>Retry Quiz</button>
+        </div>
+      ) : (
+        <div className="quizProgressBox">
+          Answered: {answeredCount} / {totalQuestions}
+        </div>
+      )}
+
       <div className="stack">
-        {questions.map((q, index) => (
-          <motion.div
-            key={index}
-            className="subCard"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.28, delay: index * 0.04 }}
-          >
-            <h4>Q{index + 1}. {q.question}</h4>
-            <ul>{(q.options || []).map((opt, i) => <li key={i}>{opt}</li>)}</ul>
-            <p><strong>Correct:</strong> {q.correct_answer}</p>
-            <p><strong>Explanation:</strong> {q.explanation}</p>
-            <p className="muted"><strong>Source:</strong> {q.source}</p>
-          </motion.div>
-        ))}
+        {questions.map((q, index) => {
+          const selected = selectedAnswers[index];
+          const correct = q.correct_answer;
+
+          return (
+            <motion.div
+              key={index}
+              className="subCard"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.28, delay: index * 0.04 }}
+            >
+              <h4>Q{index + 1}. {q.question}</h4>
+
+              <div className="quizOptionsWrap">
+                {(q.options || []).map((opt, i) => {
+                  const isSelected = selected === opt;
+                  const isCorrect = opt === correct;
+                  const isWrongSelected = submitted && isSelected && opt !== correct;
+
+                  let optionClass = "quizOption";
+
+                  if (isSelected) optionClass += " selectedOption";
+                  if (submitted && isCorrect) optionClass += " correctOption";
+                  if (isWrongSelected) optionClass += " wrongOption";
+
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      className={optionClass}
+                      onClick={() => handleOptionSelect(index, opt)}
+                    >
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {submitted ? (
+                <div className="quizFeedback">
+                  <p>
+                    <strong>Correct Answer:</strong> {q.correct_answer}
+                  </p>
+                  <p>
+                    <strong>Explanation:</strong> {q.explanation}
+                  </p>
+                  <p className="muted">
+                    <strong>Source:</strong> {q.source}
+                  </p>
+                </div>
+              ) : null}
+            </motion.div>
+          );
+        })}
       </div>
+
+      {!submitted && questions.length > 0 ? (
+        <div className="buttonRow" style={{ marginTop: "16px" }}>
+          <button onClick={handleSubmitQuiz}>Submit Quiz</button>
+          <button onClick={handleRetryQuiz}>Reset Answers</button>
+        </div>
+      ) : null}
 
       <SourceChips sources={data.sources} />
     </motion.div>
@@ -565,7 +669,7 @@ export default function HomePage() {
         <SummaryView data={summaryResult} />
       </FadeCard>
 
-      <FadeCard title="4. Quiz">
+      <FadeCard title="4. Interactive Quiz">
         <input value={quizTopic} onChange={(e) => setQuizTopic(e.target.value)} placeholder="Quiz topic" />
         <input type="number" min="1" max="20" value={quizCount} onChange={(e) => setQuizCount(Number(e.target.value))} />
         <select value={quizDifficulty} onChange={(e) => setQuizDifficulty(e.target.value)}>
@@ -581,7 +685,7 @@ export default function HomePage() {
             Export Quiz
           </button>
         </div>
-        <QuizView data={quizResult} />
+        <InteractiveQuizView data={quizResult} />
       </FadeCard>
 
       <FadeCard title="5. Visuals">
