@@ -1,3 +1,4 @@
+import json
 from fastapi import APIRouter, HTTPException
 from app.models.document import ChatRequest
 from app.services.vector_store import vector_store
@@ -17,12 +18,24 @@ async def chat_with_documents(request: ChatRequest):
 
         if not retrieved_chunks:
             return {
-                "question": request.question,
-                "answer": "No relevant content found in the uploaded documents.",
+                "answer_title": "No answer",
+                "direct_answer": "No relevant content found in the uploaded documents.",
+                "supporting_points": [],
+                "important_terms": [],
                 "sources": []
             }
 
-        answer = ask_groq(request.question, retrieved_chunks)
+        answer_text = ask_groq(request.question, retrieved_chunks)
+
+        try:
+            answer_json = json.loads(answer_text)
+        except Exception:
+            answer_json = {
+                "answer_title": "Answer",
+                "direct_answer": answer_text,
+                "supporting_points": [],
+                "important_terms": []
+            }
 
         sources = []
         for chunk in retrieved_chunks:
@@ -33,11 +46,8 @@ async def chat_with_documents(request: ChatRequest):
                 "chunk_id": chunk["chunk_id"]
             })
 
-        return {
-            "question": request.question,
-            "answer": answer,
-            "sources": sources
-        }
+        answer_json["sources"] = sources
+        return answer_json
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

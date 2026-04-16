@@ -18,7 +18,6 @@ async def create_storyboard(request: StoryboardRequest):
 
         if not retrieved_chunks:
             return {
-                "topic": request.topic,
                 "storyboard": {},
                 "sources": []
             }

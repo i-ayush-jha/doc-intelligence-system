@@ -1,3 +1,4 @@
+import json
 from fastapi import APIRouter, HTTPException
 from app.models.document import SummaryRequest
 from app.services.vector_store import vector_store
@@ -17,12 +18,16 @@ async def summarize_documents(request: SummaryRequest):
 
         if not retrieved_chunks:
             return {
-                "topic": request.topic,
                 "summary": "No relevant content found in the uploaded documents.",
                 "sources": []
             }
 
-        summary = generate_summary(request.topic, retrieved_chunks, style=request.style)
+        summary_text = generate_summary(request.topic, retrieved_chunks, style=request.style)
+
+        try:
+            summary_json = json.loads(summary_text)
+        except Exception:
+            summary_json = {"summary": summary_text}
 
         sources = []
         for chunk in retrieved_chunks:
@@ -34,9 +39,7 @@ async def summarize_documents(request: SummaryRequest):
             })
 
         return {
-            "topic": request.topic,
-            "style": request.style,
-            "summary": summary,
+            "summary": summary_json,
             "sources": sources
         }
 

@@ -1,15 +1,33 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+} from "recharts";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000";
 
-function SectionCard({ title, children }) {
+function FadeCard({ title, children }) {
   return (
-    <section className="card">
+    <motion.section
+      className="card"
+      initial={{ opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35 }}
+    >
       <h2>{title}</h2>
       {children}
-    </section>
+    </motion.section>
   );
 }
 
@@ -31,19 +49,23 @@ function SummaryView({ data }) {
   if (!data) return null;
 
   const parsed = typeof data.summary === "string" ? null : data.summary;
-  const content = parsed || data.summary;
 
   if (!parsed) {
     return (
       <div className="resultBox">
-        <p>{typeof content === "string" ? content : JSON.stringify(content, null, 2)}</p>
+        <p>{typeof data.summary === "string" ? data.summary : JSON.stringify(data.summary, null, 2)}</p>
         <SourceChips sources={data.sources} />
       </div>
     );
   }
 
   return (
-    <div className="resultBox">
+    <motion.div
+      className="resultBox"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.35 }}
+    >
       <h3>{parsed.title}</h3>
       <p>{parsed.overview}</p>
 
@@ -51,14 +73,18 @@ function SummaryView({ data }) {
         <div className="subCard">
           <h4>Key Points</h4>
           <ul>
-            {(parsed.key_points || []).map((point, i) => <li key={i}>{point}</li>)}
+            {(parsed.key_points || []).map((point, i) => (
+              <li key={i}>{point}</li>
+            ))}
           </ul>
         </div>
 
         <div className="subCard">
           <h4>Action Items</h4>
           <ul>
-            {(parsed.action_items || []).map((item, i) => <li key={i}>{item}</li>)}
+            {(parsed.action_items || []).map((item, i) => (
+              <li key={i}>{item}</li>
+            ))}
           </ul>
         </div>
       </div>
@@ -74,7 +100,47 @@ function SummaryView({ data }) {
       </div>
 
       <SourceChips sources={data.sources} />
-    </div>
+    </motion.div>
+  );
+}
+
+function ChatView({ data }) {
+  if (!data) return null;
+
+  return (
+    <motion.div
+      className="resultBox"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.35 }}
+    >
+      <h3>{data.answer_title || "Answer"}</h3>
+      <p>{data.direct_answer || data.answer}</p>
+
+      {data.supporting_points?.length ? (
+        <div className="subCard">
+          <h4>Supporting Points</h4>
+          <ul>
+            {data.supporting_points.map((p, i) => (
+              <li key={i}>{p}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {data.important_terms?.length ? (
+        <div className="subCard">
+          <h4>Important Terms</h4>
+          <ul>
+            {data.important_terms.map((term, i) => (
+              <li key={i}>{term}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      <SourceChips sources={data.sources} />
+    </motion.div>
   );
 }
 
@@ -85,25 +151,83 @@ function QuizView({ data }) {
   const questions = quiz.questions || [];
 
   return (
-    <div className="resultBox">
+    <motion.div
+      className="resultBox"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.35 }}
+    >
       <h3>{quiz.topic || "Quiz"}</h3>
       <p className="muted">Difficulty: {quiz.difficulty || "N/A"}</p>
 
       <div className="stack">
         {questions.map((q, index) => (
-          <div key={index} className="subCard">
+          <motion.div
+            key={index}
+            className="subCard"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.28, delay: index * 0.04 }}
+          >
             <h4>Q{index + 1}. {q.question}</h4>
             <ul>
-              {(q.options || []).map((opt, i) => <li key={i}>{opt}</li>)}
+              {(q.options || []).map((opt, i) => (
+                <li key={i}>{opt}</li>
+              ))}
             </ul>
             <p><strong>Correct:</strong> {q.correct_answer}</p>
             <p><strong>Explanation:</strong> {q.explanation}</p>
             <p className="muted"><strong>Source:</strong> {q.source}</p>
-          </div>
+          </motion.div>
         ))}
       </div>
 
       <SourceChips sources={data.sources} />
+    </motion.div>
+  );
+}
+
+function ChartRenderer({ visual }) {
+  const chart = visual?.chart_payload || {};
+  const labels = chart.labels || [];
+  const values = chart.values || [];
+
+  if (!labels.length || !values.length) return null;
+
+  const chartData = labels.map((label, i) => ({
+    name: label,
+    value: values[i] ?? 0,
+  }));
+
+  if (visual.recommended_visual === "line_chart") {
+    return (
+      <div className="chartBox">
+        <ResponsiveContainer width="100%" height={320}>
+          <LineChart data={chartData}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="name" />
+            <YAxis />
+            <Tooltip />
+            <Legend />
+            <Line type="monotone" dataKey="value" />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+    );
+  }
+
+  return (
+    <div className="chartBox">
+      <ResponsiveContainer width="100%" height={320}>
+        <BarChart data={chartData}>
+          <CartesianGrid strokeDasharray="3 3" />
+          <XAxis dataKey="name" />
+          <YAxis />
+          <Tooltip />
+          <Legend />
+          <Bar dataKey="value" />
+        </BarChart>
+      </ResponsiveContainer>
     </div>
   );
 }
@@ -114,12 +238,20 @@ function VisualView({ data }) {
   const visual = data.rendered_visual || data.visuals || {};
   const timeline = visual.timeline || [];
   const mermaid = visual.mermaid || "";
-  const chart = visual.chart_payload || {};
 
   return (
-    <div className="resultBox">
+    <motion.div
+      className="resultBox"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.35 }}
+    >
       <h3>{visual.title || "Visual Insight"}</h3>
       <p>{visual.summary}</p>
+
+      <div className="infoStrip">
+        <span className="chip strongChip">Recommended: {visual.recommended_visual}</span>
+      </div>
 
       {mermaid ? (
         <div className="subCard">
@@ -127,6 +259,8 @@ function VisualView({ data }) {
           <pre>{mermaid}</pre>
         </div>
       ) : null}
+
+      <ChartRenderer visual={visual} />
 
       {timeline.length ? (
         <div className="subCard">
@@ -140,15 +274,30 @@ function VisualView({ data }) {
         </div>
       ) : null}
 
-      {chart.labels?.length ? (
+      {visual.table?.headers?.length ? (
         <div className="subCard">
-          <h4>Chart Data</h4>
-          <pre>{JSON.stringify(chart, null, 2)}</pre>
+          <h4>Comparison Table</h4>
+          <div className="tableWrap">
+            <table>
+              <thead>
+                <tr>
+                  {visual.table.headers.map((h, i) => <th key={i}>{h}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {(visual.table.rows || []).map((row, i) => (
+                  <tr key={i}>
+                    {row.map((cell, j) => <td key={j}>{cell}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       ) : null}
 
       <SourceChips sources={data.sources} />
-    </div>
+    </motion.div>
   );
 }
 
@@ -157,21 +306,32 @@ function StoryboardView({ data }) {
   if (!storyboard?.scenes) return null;
 
   return (
-    <div className="resultBox">
+    <motion.div
+      className="resultBox"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.35 }}
+    >
       <h3>{storyboard.title}</h3>
       <div className="stack">
         {storyboard.scenes.map((scene, i) => (
-          <div key={i} className="subCard">
+          <motion.div
+            key={i}
+            className="subCard"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.28, delay: i * 0.04 }}
+          >
             <h4>Scene {scene.scene_number}: {scene.scene_title}</h4>
             <p><strong>On-screen:</strong> {scene.on_screen_text}</p>
             <p><strong>Narration:</strong> {scene.narration}</p>
             <p><strong>Visual:</strong> {scene.visual_suggestion}</p>
             <p className="muted"><strong>Source:</strong> {scene.source}</p>
-          </div>
+          </motion.div>
         ))}
       </div>
       <SourceChips sources={data.sources} />
-    </div>
+    </motion.div>
   );
 }
 
@@ -220,11 +380,22 @@ function VideoPlayer({ videoPackage }) {
   if (!videoPackage?.scenes?.length) return null;
 
   return (
-    <div className="resultBox">
+    <motion.div
+      className="resultBox"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.35 }}
+    >
       <h3>{videoPackage.title}</h3>
       <p><strong>Hook:</strong> {videoPackage.hook}</p>
 
-      <div className="videoStage">
+      <motion.div
+        className="videoStage"
+        key={sceneIndex}
+        initial={{ opacity: 0.35, scale: 0.98 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.35 }}
+      >
         <div className="videoBadge">
           Scene {currentScene.scene_number} / {scenes.length}
         </div>
@@ -234,7 +405,7 @@ function VideoPlayer({ videoPackage }) {
         </ul>
         <p className="videoNarration">{currentScene.narration}</p>
         <p className="muted">Source: {currentScene.source}</p>
-      </div>
+      </motion.div>
 
       <div className="buttonRow">
         <button onClick={() => { setSceneIndex(0); setPlaying(true); }}>Play</button>
@@ -254,7 +425,7 @@ function VideoPlayer({ videoPackage }) {
           </div>
         ))}
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -372,40 +543,28 @@ export default function HomePage() {
     <main className="container">
       <h1 className="title">Doc Intelligence System</h1>
       <p className="subtitle">
-        Attractive GenAI workspace for document chat, summary, quiz, visuals, storyboard, and video package generation.
+        Attractive GenAI workspace for document chat, summary, quiz, visuals, storyboard, and document-to-video generation.
       </p>
 
       {error ? <div className="errorBox">{error}</div> : null}
       {loading ? <div className="loadingBox">Working on it...</div> : null}
 
-      <SectionCard title="1. Upload and Process">
+      <FadeCard title="1. Upload and Process">
         <input type="file" onChange={(e) => setSelectedFile(e.target.files?.[0] || null)} />
         <button onClick={processFile}>Process File</button>
         {processedResult ? <pre className="resultBox">{JSON.stringify(processedResult, null, 2)}</pre> : null}
-      </SectionCard>
+      </FadeCard>
 
-      <SectionCard title="2. Document Chat">
+      <FadeCard title="2. Document Chat">
         <input value={docName} onChange={(e) => setDocName(e.target.value)} placeholder="Document name (optional but recommended)" />
         <textarea value={chatQuestion} onChange={(e) => setChatQuestion(e.target.value)} placeholder="Ask a question..." />
         <button onClick={() => postJson("/chat", { question: chatQuestion, top_k: 4, document_name: docName || null }, setChatResult)}>
           Ask
         </button>
-        {chatResult ? (
-          <div className="resultBox">
-            <h3>{chatResult.answer_title || "Answer"}</h3>
-            <p>{chatResult.direct_answer || chatResult.answer}</p>
-            {chatResult.supporting_points?.length ? (
-              <div className="subCard">
-                <h4>Supporting Points</h4>
-                <ul>{chatResult.supporting_points.map((p, i) => <li key={i}>{p}</li>)}</ul>
-              </div>
-            ) : null}
-            <SourceChips sources={chatResult.sources} />
-          </div>
-        ) : null}
-      </SectionCard>
+        <ChatView data={chatResult} />
+      </FadeCard>
 
-      <SectionCard title="3. Summary">
+      <FadeCard title="3. Summary">
         <input value={summaryTopic} onChange={(e) => setSummaryTopic(e.target.value)} placeholder="Summary topic" />
         <select value={summaryStyle} onChange={(e) => setSummaryStyle(e.target.value)}>
           <option value="detailed">Detailed</option>
@@ -421,9 +580,9 @@ export default function HomePage() {
           </button>
         </div>
         <SummaryView data={summaryResult} />
-      </SectionCard>
+      </FadeCard>
 
-      <SectionCard title="4. Quiz">
+      <FadeCard title="4. Quiz">
         <input value={quizTopic} onChange={(e) => setQuizTopic(e.target.value)} placeholder="Quiz topic" />
         <input type="number" min="1" max="20" value={quizCount} onChange={(e) => setQuizCount(Number(e.target.value))} />
         <select value={quizDifficulty} onChange={(e) => setQuizDifficulty(e.target.value)}>
@@ -440,9 +599,9 @@ export default function HomePage() {
           </button>
         </div>
         <QuizView data={quizResult} />
-      </SectionCard>
+      </FadeCard>
 
-      <SectionCard title="5. Visuals">
+      <FadeCard title="5. Visuals">
         <input value={visualTopic} onChange={(e) => setVisualTopic(e.target.value)} placeholder="Visual topic" />
         <select value={visualType} onChange={(e) => setVisualType(e.target.value)}>
           <option value="flowchart">Flowchart</option>
@@ -461,17 +620,17 @@ export default function HomePage() {
           </button>
         </div>
         <VisualView data={visualResult} />
-      </SectionCard>
+      </FadeCard>
 
-      <SectionCard title="6. Storyboard">
+      <FadeCard title="6. Storyboard">
         <input value={storyboardTopic} onChange={(e) => setStoryboardTopic(e.target.value)} placeholder="Storyboard topic" />
         <button onClick={() => postJson("/storyboard", { topic: storyboardTopic, top_k: 6, document_name: docName || null }, setStoryboardResult)}>
           Generate Storyboard
         </button>
         <StoryboardView data={storyboardResult} />
-      </SectionCard>
+      </FadeCard>
 
-      <SectionCard title="7. Document to Video Package">
+      <FadeCard title="7. Document to Video Package">
         <input value={videoTopic} onChange={(e) => setVideoTopic(e.target.value)} placeholder="Video topic" />
         <select value={videoStyle} onChange={(e) => setVideoStyle(e.target.value)}>
           <option value="explainer">Explainer</option>
@@ -483,7 +642,7 @@ export default function HomePage() {
         </button>
         <VideoPlayer videoPackage={videoResult?.video_package} />
         <SourceChips sources={videoResult?.sources || []} />
-      </SectionCard>
+      </FadeCard>
     </main>
   );
 }
