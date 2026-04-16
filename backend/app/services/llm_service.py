@@ -261,7 +261,9 @@ Target Duration (seconds):
 Context:
 {context_text}
 
-Return valid JSON exactly like:
+Return ONLY valid JSON. No markdown. No explanation. No extra text.
+
+Use exactly this format:
 {{
   "title": "string",
   "video_style": "string",
@@ -284,10 +286,13 @@ Return valid JSON exactly like:
 
 Rules:
 - Use only the provided context.
-- Preserve logical teaching flow for PPT and DOC.
-- Keep narration simple, accurate, and attractive.
-- Each scene should feel like a real explainer segment.
+- Preserve teaching flow for PPT and DOC files.
+- Return at least 3 scenes whenever enough context exists.
+- Each scene must have all fields filled.
+- Keep bullets concise.
+- Keep narration natural and attractive.
 - Include source labels like Slide 2 or Page 4.
+- Output JSON only.
 """.strip()
 
     return generate_with_groq(system_prompt, user_prompt, temperature=0.2, max_tokens=1600)

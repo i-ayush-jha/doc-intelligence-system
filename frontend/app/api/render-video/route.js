@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
-import path from "path";
 import fs from "fs";
 import os from "os";
-import { bundle } from "@remotion/bundler";
-import { renderMedia, selectComposition } from "@remotion/renderer";
+import path from "path";
+import { promisify } from "util";
+import { execFile } from "child_process";
+
+const execFileAsync = promisify(execFile);
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -40,13 +42,6 @@ export async function POST(request) {
       );
     }
 
-    const entry = path.join(process.cwd(), "remotion", "index.js");
-
-    const bundled = await bundle({
-      entryPoint: entry,
-      webpackOverride: (config) => config,
-    });
-
     const inputProps = {
       title: videoPackage.title || body.topic || "Document Video",
       hook: videoPackage.hook || "AI-generated video from uploaded content",
@@ -54,31 +49,35 @@ export async function POST(request) {
       closing: videoPackage.closing || "Thank you",
     };
 
-    const composition = await selectComposition({
-      serveUrl: bundled,
-      id: "DocVideo",
-      inputProps,
-    });
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "remotion-render-"));
+    const propsPath = path.join(tempDir, "props.json");
+    const outputPath = path.join(tempDir, "document_video.mp4");
 
-    const outputLocation = path.join(
-      os.tmpdir(),
-      `doc_video_${Date.now()}.mp4`
-    );
+    fs.writeFileSync(propsPath, JSON.stringify(inputProps, null, 2), "utf-8");
 
-    await renderMedia({
-      composition,
-      serveUrl: bundled,
-      codec: "h264",
-      outputLocation,
-      inputProps,
-    });
+    const remotionBin =
+      process.platform === "win32"
+        ? path.join(process.cwd(), "node_modules", ".bin", "remotion.cmd")
+        : path.join(process.cwd(), "node_modules", ".bin", "remotion");
 
-    const fileBuffer = fs.readFileSync(outputLocation);
+    const entryPath = path.join(process.cwd(), "remotion", "index.js");
+
+    await execFileAsync(remotionBin, [
+      "render",
+      entryPath,
+      "DocVideo",
+      outputPath,
+      `--props=${propsPath}`,
+      "--codec=h264",
+      "--overwrite",
+    ]);
+
+    const fileBuffer = fs.readFileSync(outputPath);
 
     return new Response(fileBuffer, {
       headers: {
         "Content-Type": "video/mp4",
-        "Content-Disposition": `attachment; filename="document_video.mp4"`,
+        "Content-Disposition": 'attachment; filename="document_video.mp4"',
       },
     });
   } catch (error) {
