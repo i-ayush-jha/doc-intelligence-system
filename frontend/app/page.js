@@ -14,6 +14,7 @@ import {
   Tooltip,
   Legend,
 } from "recharts";
+import MermaidDiagram from "../components/MermaidDiagram";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000";
 
@@ -33,6 +34,7 @@ function FadeCard({ title, children }) {
 
 function SourceChips({ sources = [] }) {
   if (!sources?.length) return null;
+
   return (
     <div className="chipWrap">
       {sources.map((src, index) => (
@@ -195,9 +197,11 @@ function ChartRenderer({ visual }) {
 
 function VisualView({ data }) {
   if (!data?.rendered_visual && !data?.visuals) return null;
+
   const visual = data.rendered_visual || data.visuals || {};
   const timeline = visual.timeline || [];
   const mermaid = visual.mermaid || "";
+  const showMermaid = ["flowchart", "mindmap", "knowledge_graph"].includes(visual.recommended_visual);
 
   return (
     <motion.div className="resultBox" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
@@ -208,14 +212,16 @@ function VisualView({ data }) {
         <span className="chip strongChip">Recommended: {visual.recommended_visual}</span>
       </div>
 
-      {mermaid ? (
+      {showMermaid && mermaid ? (
         <div className="subCard">
-          <h4>Diagram Spec</h4>
-          <pre>{mermaid}</pre>
+          <h4>Diagram</h4>
+          <MermaidDiagram chart={mermaid} />
         </div>
       ) : null}
 
-      <ChartRenderer visual={visual} />
+      {["bar_chart", "line_chart"].includes(visual.recommended_visual) ? (
+        <ChartRenderer visual={visual} />
+      ) : null}
 
       {timeline.length ? (
         <div className="subCard">
@@ -254,13 +260,25 @@ function VisualView({ data }) {
 
 function StoryboardView({ data }) {
   const storyboard = data?.storyboard;
-  if (!storyboard?.scenes) return null;
+  if (!storyboard) return null;
+
+  const scenes = storyboard.scenes || [];
+
+  if (!scenes.length) {
+    return (
+      <div className="resultBox">
+        <h3>{storyboard.title || "Storyboard"}</h3>
+        <p>No scenes generated yet.</p>
+        <SourceChips sources={data.sources} />
+      </div>
+    );
+  }
 
   return (
     <motion.div className="resultBox" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <h3>{storyboard.title}</h3>
       <div className="stack">
-        {storyboard.scenes.map((scene, i) => (
+        {scenes.map((scene, i) => (
           <motion.div
             key={i}
             className="subCard"
@@ -352,18 +370,6 @@ function VideoPlayer({ videoPackage }) {
         <button onClick={() => { setPlaying(false); setSceneIndex((s) => Math.max(0, s - 1)); window.speechSynthesis?.cancel(); }}>Previous</button>
         <button onClick={() => { setPlaying(false); setSceneIndex((s) => Math.min(scenes.length - 1, s + 1)); window.speechSynthesis?.cancel(); }}>Next</button>
       </div>
-
-      <div className="stack">
-        {scenes.map((scene, i) => (
-          <div key={i} className={`subCard ${i === sceneIndex ? "activeScene" : ""}`}>
-            <h4>Scene {scene.scene_number}: {scene.scene_title}</h4>
-            <p><strong>Headline:</strong> {scene.headline}</p>
-            <p><strong>Bullets:</strong> {(scene.bullets || []).join(" • ")}</p>
-            <p><strong>Narration:</strong> {scene.narration}</p>
-            <p className="muted"><strong>Source:</strong> {scene.source}</p>
-          </div>
-        ))}
-      </div>
     </motion.div>
   );
 }
@@ -407,6 +413,8 @@ export default function HomePage() {
 
     setLoading(true);
     setError("");
+    setProcessedResult(null);
+
     try {
       const formData = new FormData();
       formData.append("file", selectedFile);
@@ -441,7 +449,7 @@ export default function HomePage() {
       });
 
       const data = await response.json();
-      if (!response.ok) throw new Error(data.detail || "Request failed.");
+      if (!response.ok) throw new Error(data.detail || data.error || "Request failed.");
       setter(data);
     } catch (err) {
       setError(err.message);
